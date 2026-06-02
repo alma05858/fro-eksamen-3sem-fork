@@ -1,16 +1,14 @@
+import { cacheLife } from "next/cache";
+
 async function getComments(eventId) {
-  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/comments?eventId=${eventId}`, {
-    next: {
-      tags: ["comments"],
-      revalidate: 3600, // Cache i 1 time (3600 sekunder)
-    },
+  "use cache";
+  cacheLife("hours");
+
+  const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/comments`, {
+    next: { tags: ["comments"] },
   });
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch comments");
-  }
-
-  return response.json();
+  const allComments = await response.json();
+  return allComments.filter((comment) => comment.eventId === eventId);
 }
 
 const Comments = async ({ eventId }) => {
